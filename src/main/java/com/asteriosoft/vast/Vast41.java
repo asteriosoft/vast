@@ -38,7 +38,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -177,22 +177,21 @@ final class Vast41 extends BaseVast<VAST> {
 
                 // impression
                 if (CollectionUtils.isNotEmpty(imprUrls)) {
-                    Set<String> newImprs = new LinkedHashSet<>();
-                    if (wrapper.getImpression() != null) {
-                        for (ImpressionType type : wrapper.getImpression()) {
-                            if (StringUtils.isNotBlank(type.getValue())) {
-                                newImprs.add(type.getValue());
-                            }
+                    // existing impressions are kept as is (with their attributes), duplicates by url are dropped
+                    Set<String> urls = new HashSet<>();
+                    List<ImpressionType> newList = new ArrayList<>();
+                    for (ImpressionType type : wrapper.getImpression()) {
+                        if (StringUtils.isNotBlank(type.getValue()) && urls.add(type.getValue())) {
+                            newList.add(type);
                         }
                     }
-                    newImprs.addAll(imprUrls);
-                    List<ImpressionType> newList = new ArrayList<>(newImprs.size());
-                    for (String string : newImprs) {
-                        ImpressionType impr = new ImpressionType();
-                        impr.setValue(string);
-                        newList.add(impr);
+                    for (String imprUrl : imprUrls) {
+                        if (StringUtils.isNotBlank(imprUrl) && urls.add(imprUrl)) {
+                            ImpressionType impr = new ImpressionType();
+                            impr.setValue(imprUrl);
+                            newList.add(impr);
+                        }
                     }
-                    // newList already contains the existing impressions: replace them, don't append
                     wrapper.getImpression().clear();
                     wrapper.getImpression().addAll(newList);
                 }

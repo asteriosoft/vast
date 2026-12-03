@@ -29,7 +29,7 @@ public class VastImpressionInjectionTest {
     private static final String WRAPPER = "<VAST version=\"%s\"><Ad id=\"1\"><Wrapper>" +
             "<AdSystem>test</AdSystem>" +
             "<VASTAdTagURI><![CDATA[http://tag.example/vast.xml]]></VASTAdTagURI>" +
-            "<Impression><![CDATA[" + EXISTING + "]]></Impression>" +
+            "<Impression id=\"verification\"><![CDATA[" + EXISTING + "]]></Impression>" +
             "</Wrapper></Ad></VAST>";
 
     @Test
@@ -43,6 +43,16 @@ public class VastImpressionInjectionTest {
     public void wrapperImpressionsAreNotDuplicated() throws Exception {
         for (String version : VERSIONS) {
             assertImpressionsOnce(String.format(WRAPPER, version), version);
+        }
+    }
+
+    @Test
+    public void wrapperImpressionKeepsItsId() throws Exception {
+        // VAST 2.0/3.0 wrapper impressions are plain strings and VAST 4.0 rebuilds them, so only 4.1/4.2 keep attributes
+        for (String version : new String[]{"4.1", "4.2"}) {
+            String result = VastUtils.addVastTrackingUrls(String.format(WRAPPER, version),
+                    new VastTrackers(Arrays.asList(INJECTED_1, INJECTED_2), null));
+            Assert.assertTrue("VAST " + version + ": " + result, result.contains("id=\"verification\""));
         }
     }
 
