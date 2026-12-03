@@ -192,6 +192,8 @@ final class Vast41 extends BaseVast<VAST> {
                         impr.setValue(string);
                         newList.add(impr);
                     }
+                    // newList already contains the existing impressions: replace them, don't append
+                    wrapper.getImpression().clear();
                     wrapper.getImpression().addAll(newList);
                 }
 
@@ -249,13 +251,12 @@ final class Vast41 extends BaseVast<VAST> {
 
                 // impression
                 if (CollectionUtils.isNotEmpty(imprUrls)) {
-                    List<ImpressionType> impressions = inLine.getImpression();
-                    if (impressions == null) {
-                        impressions = Collections.emptyList();
-                    }
-                    if (!impressions.isEmpty()) {
-                        impressions.removeIf(t -> StringUtils.isBlank(t.getValue()));
-                    }
+                    // a copy: inLine.getImpression() is the live list, which is refilled below
+                    List<ImpressionType> impressions = inLine.getImpression() == null
+                            ? new ArrayList<>()
+                            : new ArrayList<>(inLine.getImpression());
+                    impressions.removeIf(t -> StringUtils.isBlank(t.getValue()));
+                    inLine.getImpression().clear();
                     for (String imprUrl : imprUrls) {
                         ImpressionType impr = new ImpressionType();
                         impr.setValue(imprUrl);
